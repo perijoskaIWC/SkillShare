@@ -27,16 +27,16 @@ It demonstrates clean architecture, modular code, and in-memory persistence (no 
 
 ### Features
 - User management (CRUD)
-- Skills management
+- Skills management (CRUD)
 - Endorsements between users
-- Learning path creation & assignment
+- Learning Paths
 - In-memory storage (resets on restart)
 - Swagger UI documentation
 
 ---
 
 ## Technology Stack
-- **Language**: C# 13 / .NET 9
+- **Language**: C# / .NET 9
 - **Framework**: ASP.NET Core Web API
 - **Storage**: In-memory collections
 - **Docs**: Swagger (Swashbuckle)
@@ -46,16 +46,17 @@ It demonstrates clean architecture, modular code, and in-memory persistence (no 
 ---
 
 ## Architecture & Approach
+
 ```
-???????????????? ????????????????? ???????????????????
-? Controller   ? ? ? Service Layer ? ? ? Repository (RAM)?
-???????????????? ????????????????? ???????????????????
+—————————————————————————————————
+Controller ? Service Layer ? Repository (RAM)
+—————————————————————————————————
 ```
 
-- **Controllers** ? Handle HTTP requests  
-- **Services** ? Business logic  
-- **Repositories** ? In-memory storage  
-- **Models/DTOs** ? Entities & contracts  
+- **Controllers** - Handle HTTP requests  
+- **Services** - Business logic  
+- **Repositories** - In-memory storage  
+- **Models/DTOs** - Entities & contracts  
 
 Design:  
 - Layered architecture  
@@ -66,31 +67,55 @@ Design:
 
 ## Project Structure
 ```
-SkillShareAPI/
-??? Controllers/
-?   ??? UsersController.cs
-?   ??? SkillsController.cs
-?   ??? EndorsementsController.cs
-?   ??? LearningPathsController.cs
-??? Models/
-?   ??? User.cs
-?   ??? Skill.cs
-?   ??? Endorsement.cs
-?   ??? LearningPath.cs
-??? DTOs/
-?   ??? UserDto.cs
-?   ??? SkillDto.cs
-?   ??? EndorsementDto.cs
-?   ??? LearningPathDto.cs
-??? Services/
-?   ??? Interfaces/
-?   ??? Implementations/
-??? Repositories/
-?   ??? Interfaces/
-?   ??? Implementations/
-??? Program.cs
-??? SkillShareAPI.csproj
-??? Instructions.md
+SkillShare.API/
+? Controllers/
+?   ? UsersController.cs
+?   ? SkillsController.cs
+?   ? EndorsementsController.cs
+?   ? LearningPathsController.cs
+? Models/
+?   ? User.cs
+?   ? Skill.cs
+?   ? Endorsement.cs
+?   ? LearningPath.cs
+? DTOs/
+?   ? Users/
+?   ?   ? UserCreateDto.cs
+?   ?   ? UserReadDto.cs
+?   ?   ? UserUpdateDto.cs
+?   ? Skills/
+?   ?   ? SkillCreateDto.cs
+?   ?   ? SkillReadDto.cs
+?   ? Endorsements/
+?   ?   ? EndorsementCreateDto.cs
+?   ?   ? EndorsementReadDto.cs
+?   ? LearningPaths/
+?       ? LearningPathCreateDto.cs
+?       ? LearningPathReadDto.cs
+? Services/
+?   ? Interfaces/
+?   ?   ? IUserService.cs
+?   ?   ? ISkillService.cs
+?   ?   ? IEndorsementService.cs
+?   ?   ? ILearningPathService.cs
+?   ? Implementations/
+?       ? UserService.cs
+?       ? SkillService.cs
+?       ? EndorsementService.cs
+?       ? LearningPathService.cs
+? Repositories/
+?   ? Interfaces/
+?   ?   ? IUserRepository.cs
+?   ?   ? ISkillRepository.cs
+?   ?   ? IEndorsementRepository.cs
+?   ?   ? ILearningPathRepository.cs
+?   ? Implementations/
+?       ? InMemoryUserRepository.cs
+?       ? InMemorySkillRepository.cs
+?       ? InMemoryEndorsementRepository.cs
+?       ? InMemoryLearningPathRepository.cs
+? Program.cs
+? SkillShare.API.csproj
 ```
 
 ---
@@ -104,8 +129,8 @@ SkillShareAPI/
 
 ```sh
 git clone <repo-url>
-cd SkillShareAPI
-dotnet run
+cd SkillShare
+dotnet run --project SkillShare.API
 ```
 Swagger UI: https://localhost:5001/swagger
 
@@ -125,17 +150,18 @@ Swagger UI: https://localhost:5001/swagger
 ---
 
 ## Coding Standards
-- **PascalCase** ? classes, methods
-- **camelCase** ? locals, params
+- **PascalCase** - classes, methods, properties
+- **camelCase** - local variables, parameters
 - Thin controllers (no business logic)
 - Validate inputs with `[Required]`, `[StringLength]`
 - Methods <30 lines, one responsibility
+- Use async/await for all operations
 
 ---
 
 ## Testing Strategy
-- **Unit tests** ? Services
-- **Integration tests** ? Controllers
+- **Unit tests** - Services
+- **Integration tests** - Controllers
 
 Run tests:
 ```sh
@@ -172,27 +198,33 @@ DELETE /api/users/{id}
 ```sh
 GET    /api/skills
 POST   /api/skills
+GET    /api/skills/{id}
+PUT    /api/skills/{id}
+DELETE /api/skills/{id}
 ```
 
 ### Endorsement
 ```sh
 POST   /api/endorsements
 GET    /api/endorsements
+GET    /api/endorsements/{id}
 ```
 
 ### Learning Path
 ```sh
 GET    /api/learningpaths
 POST   /api/learningpaths
+GET    /api/learningpaths/{id}
+POST   /api/learningpaths/{id}/assign/{userId}
 ```
 
 ---
 
 ## Data Schema
-- **User**: Id, Name, Skills[], Endorsements[], LearningPaths[]
-- **Skill**: Id, Name
-- **Endorsement**: FromUserId, ToUserId, SkillId
-- **LearningPath**: Id, Name, Skills[], AssignedUsers[]
+- **User**: Id, Name, Email, Skills[], Endorsements[]
+- **Skill**: Id, Name, Description
+- **Endorsement**: Id, FromUserId, ToUserId, SkillId, Date
+- **Learning Path**: Id, Name, Description, Skills[]
 
 ---
 
@@ -216,18 +248,18 @@ POST   /api/learningpaths
 ---
 
 ## Resources & References
-- .NET Docs
-- ASP.NET Core Web API
-- Swagger/OpenAPI
-- xUnit
+- .NET 9 Documentation
+- ASP.NET Core Web API Tutorials
+- Swagger/OpenAPI Documentation
+- xUnit Testing Framework
 
 ---
 
 ## Project Rules & Guidelines
-- Only Users, Skills, Endorsements, Learning Paths (MVP scope)
-- Minimal dependencies, keep it simple
+- Follow milestone schedule (see Planning.md)
+- Maintain simplicity and readability in codebase
 - PRs must include tests + docs
-- Prioritize readability over complexity
+- Prioritize clean architecture principles
 
 ---
 
