@@ -12,8 +12,8 @@ public class SkillService : ISkillService
 
     public SkillService(ISkillRepository repository, ILogger<SkillService> logger)
     {
-        _repository = repository;
-        _logger = logger;
+        _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     public async Task<IEnumerable<SkillReadDto>> GetAllAsync()
